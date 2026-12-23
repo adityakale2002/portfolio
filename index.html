@@ -16,7 +16,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231a1310'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-weight='600' font-size='26' text-anchor='middle' fill='%23c9a073'%3EAK%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200..700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <script>document.documentElement.classList.add('js');</script>
 <script type="application/ld+json">
@@ -58,6 +58,8 @@
 <symbol id="i-instagram" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></symbol>
 <symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></symbol>
 <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21S3 15.4 3 8.900C3 6 5.200 4 7.700 4c1.800 0 3.400 1 4.300 2.600C12.900 5 14.500 4 16.300 4 18.800 4 21 6 21 8.900 21 15.400 12 21 12 21z"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/></symbol>
 <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
 <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="7" x2="21" y2="7"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="17" x2="21" y2="17"/></symbol>
 <symbol id="i-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></symbol>
@@ -96,24 +98,31 @@
 
 <!-- HERO -->
 <section class="hero" aria-labelledby="hero-title">
-  <div class="wrap hero-grid">
-    <div>
-      <p class="eyebrow">Photographer · Videographer · Designer</p>
-      <h1 id="hero-title">Photography, video &amp; design that makes your brand <em>stand out</em></h1>
-      <p class="lead">I'm Aditya Kale, a Dubai-based creator. I shoot fashion, food, product, event and wedding photography, and make reels, brand films and graphics for businesses and people who want to be remembered.</p>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="#work">See my work</a>
-        <a class="btn btn-whatsapp" href="https://wa.me/971504301968?text=Hi%20Aditya%2C%20I%20saw%20your%20portfolio%20and%20would%20like%20to%20discuss%20a%20project." target="_blank" rel="noopener noreferrer"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-chat"/></svg> Chat on WhatsApp<span class="visually-hidden"> (opens in a new tab)</span></a>
+  <div class="hero-name" aria-hidden="true">
+    <div class="half a" data-word="ADI"></div><div class="half b" data-word="TYA"></div>
+    <div class="half c" data-word="KA"></div><div class="half d" data-word="LE"></div>
+  </div>
+  <div class="phone" role="group" aria-label="My reels">
+    <div class="phone-screen">
+      <div class="phone-feed">
+        <video src="media/hero/food.mp4" poster="media/reels/4.webp" data-reel="media/reels/4.mp4" data-cap="Breakfast reel" aria-label="Breakfast reel" muted loop playsinline preload="auto"></video>
+        <video src="media/hero/fashion.mp4" poster="media/reels/video11.webp" data-reel="media/reels/video11.mp4" data-cap="Festive wear editorial film" aria-label="Festive wear editorial film" muted loop playsinline preload="none"></video>
+        <video src="media/hero/drinks.mp4" poster="media/reels/9.webp" data-reel="media/reels/9.mp4" data-cap="Mocktail pour" aria-label="Mocktail pour" muted loop playsinline preload="none"></video>
+        <video src="media/hero/car.mp4" poster="media/reels/2.webp" data-reel="media/reels/2.mp4" data-cap="Automotive showcase" aria-label="Automotive showcase" muted loop playsinline preload="none"></video>
+        <video src="media/hero/street.mp4" poster="media/reels/6.webp" data-reel="media/reels/6.mp4" data-cap="Fragrance street shoot" aria-label="Fragrance street shoot" muted loop playsinline preload="none"></video>
       </div>
-      <ul class="hero-skills" aria-label="What I do">
-        <li>Photography</li><li>Videography &amp; reels</li><li>Video editing &amp; CGI</li><li>Graphic &amp; motion design</li><li>Social media</li><li>Website &amp; app design</li>
-      </ul>
+      <button class="phone-cap" type="button"><strong></strong><span>Watch the full reel</span></button>
+      <button class="phone-btn like" type="button" aria-pressed="false" aria-label="Like this reel"><svg aria-hidden="true" focusable="false"><use href="#i-heart"/></svg></button>
+      <button class="phone-btn next" type="button" aria-label="Next reel"><svg aria-hidden="true" focusable="false"><use href="#i-right"/></svg></button>
+      <button class="phone-btn hold" type="button" aria-label="Pause"><svg aria-hidden="true" focusable="false"><use href="#i-pause"/></svg></button>
     </div>
-    <div class="collage" aria-hidden="false">
-      <figure class="c1"><img src="media/thumbs/mod5.webp" alt="Studio fashion editorial: two women in a styled set" width="590" height="720" fetchpriority="high" decoding="async"></figure>
-      <figure class="c2"><img src="media/thumbs/food1.webp" alt="Chocolate dessert with caramel popcorn" width="576" height="720" decoding="async"></figure>
-      <figure class="c3"><img src="media/thumbs/mod2.webp" alt="Black and white portrait of a woman with a perfume bottle" width="576" height="720" decoding="async"></figure>
-      <figure class="c4"><img src="media/thumbs/wed1.webp" alt="Wedding couple in an arched corridor" width="480" height="720" decoding="async"></figure>
+  </div>
+  <h1 id="hero-title">Photography, video &amp; design that makes your brand <em>stand out</em></h1>
+  <div class="hero-side">
+    <p class="lead">I'm Aditya Kale, a Dubai-based creator. I shoot, edit and design for businesses and people who want to be remembered.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#work">See my work</a>
+      <a class="btn btn-whatsapp" href="https://wa.me/971504301968?text=Hi%20Aditya%2C%20I%20saw%20your%20portfolio%20and%20would%20like%20to%20discuss%20a%20project." target="_blank" rel="noopener noreferrer"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-chat"/></svg> Chat on WhatsApp<span class="visually-hidden"> (opens in a new tab)</span></a>
     </div>
   </div>
 </section>

@@ -203,6 +203,178 @@
     if (Math.abs(dx) > 60) step(dx < 0 ? 1 : -1);
   }, { passive: true });
 
+  /* ---------- hero: name drawn as even lines that fill the space beside the phone ---------- */
+  // Every letter is drawn to its own width, so the line thickness never distorts.
+  // draw(w, h, s): box width, box height, line thickness -> SVG path
+  function poly(p) { return 'M' + p.map(function (q) { return q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join('L') + 'Z'; }
+  function box(x, y, w, h) { return poly([[x, y], [x + w, y], [x + w, y + h], [x, y + h]]); }
+  function slant(s, run, rise) { return s * Math.sqrt(1 + Math.pow(run / rise, 2)); } // width of a sloped line, cut flat
+  var draw = {
+    A: function (w, h, s) {
+      var t = slant(s, (w - s) / 2, h), m = w / 2;
+      var y = h * (1 - (m - t) / (m - t / 2)), top = h * 0.64;
+      var edge = function (v) { return t / 2 + (m - t / 2) * (1 - v / h); };
+      return poly([[0, h], [m - t / 2, 0], [m + t / 2, 0], [w, h], [w - t, h], [m, y], [t, h]]) +
+        poly([[edge(top), top], [w - edge(top), top], [w - edge(top + s), top + s], [edge(top + s), top + s]]);
+    },
+    D: function (w, h, s) {
+      var r = Math.min(w - s * 1.3, h / 2), x = w - r;
+      return 'M0 0H' + x + 'A' + r + ' ' + h / 2 + ' 0 0 1 ' + x + ' ' + h + 'H0Z' +
+        'M' + s + ' ' + s + 'V' + (h - s) + 'H' + x + 'A' + (r - s) + ' ' + (h / 2 - s) + ' 0 0 0 ' + x + ' ' + s + 'Z';
+    },
+    I: function (w, h) { return box(0, 0, w, h); },
+    T: function (w, h, s) { return box(0, 0, w, s) + box((w - s) / 2, 0, s, h); },
+    Y: function (w, h, s) {
+      var j = h * 0.56, run = (w - s) / 2, t = slant(s, run, j), m = w / 2;
+      return poly([[0, 0], [t, 0], [m, (m - t) * j / run], [w - t, 0], [w, 0], [m + s / 2, j], [m + s / 2, h], [m - s / 2, h], [m - s / 2, j]]);
+    },
+    K: function (w, h, s) {
+      var y1 = h * 0.5, t = slant(s, w - 2 * s, y1), k = (w - t - s) / y1; // k: x moved per unit of y
+      var py = h * 0.36, left = w - t - py * k, t2 = Math.min(t, slant(s, w - s - left, h - py));
+      return box(0, 0, s, h) + poly([[w - t, 0], [w, 0], [s, (w - s) / k], [s, y1]]) +
+        poly([[left, py], [left + t2, py], [w, h], [w - t2, h]]);
+    },
+    L: function (w, h, s) { return box(0, 0, s, h) + box(0, h - s, w, s); },
+    E: function (w, h, s) { return box(0, 0, s, h) + box(0, 0, w, s) + box(0, (h - s) / 2, w * 0.92, s) + box(0, h - s, w, s); }
+  };
+  var SHARE = { A: 1, D: 0.95, T: 0.9, Y: 0.98, K: 0.95, L: 0.8, E: 0.86 };
+  var SVG = 'http://www.w3.org/2000/svg';
+  var words = $$('[data-word]').map(function (el) {
+    var svg = document.createElementNS(SVG, 'svg');
+    el.appendChild(svg);
+    return {
+      el: el, W: 0, H: 0,
+      letters: el.getAttribute('data-word').split('').map(function (ch) {
+        var p = document.createElementNS(SVG, 'path');
+        svg.appendChild(p);
+        return { p: p, ch: ch, k: 1, to: 1, mid: 0 };
+      })
+    };
+  });
+  var frame = 0;
+
+  function drawWord(w) {
+    if (!w.W || !w.H) return;
+    var s = w.H * 0.13, gap = s * 0.5, x = 0, thin = 0, sum = 0;
+    w.letters.forEach(function (o) { if (o.ch === 'I') thin += s; else sum += SHARE[o.ch] * o.k; });
+    var room = w.W - gap * (w.letters.length - 1) - thin;
+    w.letters.forEach(function (o) {
+      var width = o.ch === 'I' ? s : room * SHARE[o.ch] * o.k / sum;
+      o.mid = x + width / 2;
+      o.p.setAttribute('transform', 'translate(' + x.toFixed(1) + ' 0)');
+      o.p.setAttribute('d', draw[o.ch](width, w.H, s));
+      x += width + gap;
+    });
+  }
+  function sizeWords() {
+    words.forEach(function (w) { w.W = w.el.clientWidth; w.H = w.el.clientHeight; drawWord(w); });
+  }
+  function tick() {
+    frame = 0;
+    var live = false;
+    words.forEach(function (w) {
+      var moved = false;
+      w.letters.forEach(function (o) {
+        var d = o.to - o.k;
+        if (Math.abs(d) > 0.002) { o.k += d * 0.1; moved = true; }
+      });
+      if (moved) { drawWord(w); live = true; }
+    });
+    if (live) frame = requestAnimationFrame(tick);
+  }
+  function wake() { if (!frame) frame = requestAnimationFrame(tick); }
+
+  sizeWords();
+  if ('ResizeObserver' in window) new ResizeObserver(sizeWords).observe($('.hero'));
+  else window.addEventListener('resize', sizeWords);
+  if (!reduceMotion) {
+    // on load the letters open out to their resting widths
+    words.forEach(function (w) { w.letters.forEach(function (o, i) { o.k = i % 2 ? 1.7 : 0.6; }); drawWord(w); });
+    wake();
+    $('.hero').addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      words.forEach(function (w) {
+        var px = e.clientX - w.el.getBoundingClientRect().left;
+        w.letters.forEach(function (o) { o.to = 1 + 0.7 * Math.exp(-Math.pow((px - o.mid) / (w.W * 0.25), 2)); });
+      });
+      wake();
+    });
+    $('.hero').addEventListener('pointerleave', function () {
+      words.forEach(function (w) { w.letters.forEach(function (o) { o.to = 1; }); });
+      wake();
+    });
+  }
+
+  /* ---------- hero: phone feed ---------- */
+  var phone = $('.phone');
+  var feed = $('.phone-feed');
+  var clips = $$('video', feed);
+  var cap = $('.phone-cap');
+  var likeBtn = $('.phone-btn.like');
+  var holdBtn = $('.phone-btn.hold');
+  var liked = {}, slide = 0, timer = 0, held = reduceMotion, onScreen = true, dragY = null;
+
+  function playing() { return !held && onScreen && !viewer.open && !document.hidden; }
+  function syncFeed() {
+    clearTimeout(timer);
+    clips.forEach(function (v, i) {
+      if (i === slide && playing()) { var p = v.play(); if (p) p.catch(function () {}); }
+      else v.pause();
+    });
+    if (playing()) timer = setTimeout(function () { showClip(slide + 1); }, 4300);
+  }
+  function showClip(n) {
+    slide = (n + clips.length) % clips.length;
+    clips[(slide + 1) % clips.length].preload = 'auto';
+    clips[slide].currentTime = 0;
+    clips.forEach(function (v, i) { v.setAttribute('aria-hidden', String(i !== slide)); });
+    feed.style.transform = 'translateY(' + (-100 * slide) + '%)';
+    $('strong', cap).textContent = clips[slide].getAttribute('data-cap');
+    likeBtn.setAttribute('aria-pressed', String(!!liked[slide]));
+    syncFeed();
+  }
+  function showHold() {
+    $('use', holdBtn).setAttribute('href', held ? '#i-play' : '#i-pause');
+    holdBtn.setAttribute('aria-label', held ? 'Play' : 'Pause');
+  }
+  function hearts() {
+    for (var n = 0; n < 7; n++) {
+      var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      s.setAttribute('class', 'burst');
+      s.setAttribute('aria-hidden', 'true');
+      s.innerHTML = '<use href="#i-heart"/>';
+      $('.phone-screen').appendChild(s);
+      var end = 'translate(' + (-Math.random() * 150) + 'px,' + (-120 - Math.random() * 230) + 'px) rotate(' + (Math.random() * 70 - 35) + 'deg) scale(' + (1 + Math.random()) + ')';
+      s.animate([{ transform: 'scale(.4)', opacity: 1 }, { transform: end, opacity: 0 }], { duration: 900 + n * 90, easing: 'cubic-bezier(.2,.7,.3,1)' }).onfinish = s.remove.bind(s);
+    }
+  }
+  holdBtn.addEventListener('click', function () { held = !held; showHold(); syncFeed(); });
+  $('.phone-btn.next').addEventListener('click', function () { showClip(slide + 1); });
+  likeBtn.addEventListener('click', function () {
+    liked[slide] = !liked[slide];
+    likeBtn.setAttribute('aria-pressed', String(liked[slide]));
+    if (liked[slide] && !reduceMotion) hearts();
+  });
+  cap.addEventListener('click', function () {
+    var tile = $('[data-full="' + clips[slide].getAttribute('data-reel') + '"]');
+    if (!tile) return;
+    openViewer(tile);
+    current.opener = cap;
+    syncFeed();
+  });
+  viewer.addEventListener('close', syncFeed);
+  document.addEventListener('visibilitychange', syncFeed);
+  phone.addEventListener('pointerdown', function (e) { dragY = e.pointerType === 'mouse' ? e.clientY : null; });
+  window.addEventListener('pointerup', function (e) {
+    if (dragY !== null && Math.abs(e.clientY - dragY) > 40) showClip(slide + (e.clientY < dragY ? 1 : -1));
+    dragY = null;
+  });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (en) { onScreen = en[0].isIntersecting; syncFeed(); }).observe(phone);
+  }
+  showHold();
+  showClip(0);
+
   /* ---------- enquiry form ---------- */
   var form = $('#enquiry');
   var status = $('#form-status');
